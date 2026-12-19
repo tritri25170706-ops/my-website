@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4efe5">
+  <meta name="description" content="รวมภาพหลายรูปจากเครื่องไว้ในงานพิมพ์เดียว เลือกจำนวนภาพต่อหน้า ดูตัวอย่าง และพิมพ์ทั้งหมดในครั้งเดียว">
+  <title>ชุดพิมพ์ภาพ • รวมหลายภาพในงานพิมพ์เดียว</title>
+  <link rel="stylesheet" href="styles.css">
+  <style id="printStyle"></style>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" role="img">
+            <rect x="7" y="10" width="22" height="17" rx="3"></rect>
+            <rect x="16" y="17" width="25" height="21" rx="3"></rect>
+            <path d="M21 26l5-5 5 5 5-6"></path>
+            <circle cx="31" cy="22" r="2"></circle>
+          </svg>
+        </span>
+        <div class="brand-copy">
+          <strong>ชุดพิมพ์ภาพ</strong>
+          <span>รวมหลายภาพไว้ในงานพิมพ์เดียว</span>
+        </div>
+      </div>
+      <div class="header-status">
+        <span id="fileStat" class="status-pill">ยังไม่มีภาพ</span>
+        <button id="clearAllBtn" class="btn btn-ghost" type="button" disabled>ล้างทั้งหมด</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="sidebar" aria-label="ตั้งค่างานพิมพ์">
+        <section class="panel">
+          <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="เลือกหรือลากภาพหลายรูปมาวาง">
+            <span class="drop-icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32">
+                <path d="M16 22V7"></path>
+                <path d="M10 13l6-6 6 6"></path>
+                <path d="M6 22v3a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3"></path>
+              </svg>
+            </span>
+            <strong>ลากภาพมาวางที่นี่</strong>
+            <span>หรือเลือกไฟล์จากเครื่อง รองรับ JPG, PNG, WEBP, GIF, BMP, SVG</span>
+            <label class="btn btn-primary" for="fileInput">เลือกภาพหลายรูป</label>
+            <input id="fileInput" type="file" accept="image/*" multiple hidden>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>รูปแบบการพิมพ์</h2>
+            <span id="pageCountBadge" class="badge">0 หน้า</span>
+          </div>
+
+          <div class="field-grid">
+            <label class="field">
+              <span>จำนวนภาพต่อหน้า</span>
+              <select id="layoutSelect">
+                <option value="1">1 ภาพ</option>
+                <option value="2">2 ภาพ</option>
+                <option value="4" selected>4 ภาพ</option>
+                <option value="6">6 ภาพ</option>
+                <option value="9">9 ภาพ</option>
+                <option value="12">12 ภาพ</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>แนวกระดาษ</span>
+              <select id="orientationSelect">
+                <option value="auto" selected>อัตโนมัติ (ตามภาพ)</option>
+                <option value="portrait">แนวตั้ง</option>
+                <option value="landscape">แนวนอน</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>การจัดภาพ</span>
+              <select id="fitSelect">
+                <option value="contain" selected>พอดีทั้งภาพ</option>
+                <option value="cover">เต็มช่อง (ครอปขอบ)</option>
+              </select>
+            </label>
+
+            <label class="field" id="marginField">
+              <span>ขอบกระดาษ</span>
+              <select id="marginSelect">
+                <option value="6">ขอบแคบ 6 มม.</option>
+                <option value="10" selected>ขอบปกติ 10 มม.</option>
+                <option value="15">ขอบกว้าง 15 มม.</option>
+              </select>
+            </label>
+
+            <label class="field field-wide" id="printerField" hidden>
+              <span>เครื่องพิมพ์</span>
+              <select id="printerSelect"></select>
+            </label>
+          </div>
+
+          <div class="option-list">
+            <label class="check-row">
+              <input id="showNameInput" type="checkbox">
+              <span>แสดงชื่อไฟล์ใต้ภาพ</span>
+            </label>
+            <label class="check-row">
+              <input id="cutLineInput" type="checkbox">
+              <span>แสดงเส้นตัดรอบภาพ</span>
+            </label>
+            <label class="check-row">
+              <input id="pageNumberInput" type="checkbox" checked>
+              <span>แสดงเลขหน้า</span>
+            </label>
+          </div>
+
+          <p class="hint">ภาพจะถูกเรียงตามลำดับในรายการ และตัดขึ้นหน้าใหม่ให้อัตโนมัติ โหมดอัตโนมัติจะเลือกแนวกระดาษให้แต่ละหน้าตามภาพในหน้านั้น</p>
+        </section>
+
+        <section class="panel file-panel">
+          <div class="panel-head">
+            <h2>ภาพในชุด</h2>
+            <div class="panel-actions">
+              <button id="sortBtn" class="mini-btn" type="button" disabled>เรียงตามชื่อ</button>
+              <span id="fileCountBadge" class="badge">0 ภาพ</span>
+            </div>
+          </div>
+          <p class="hint">ลากรายการเพื่อสลับลำดับ หรือใช้ปุ่มลูกศรบนแต่ละภาพ</p>
+          <ol id="fileList" class="file-list" aria-label="ลำดับภาพที่จะพิมพ์"></ol>
+          <div id="emptyFiles" class="empty-files">
+            <span aria-hidden="true">+</span>
+            <p>ยังไม่มีภาพในชุด</p>
+          </div>
+        </section>
+      </aside>
+
+      <section class="preview-panel" aria-label="ตัวอย่างก่อนพิมพ์">
+        <div class="preview-head">
+          <div>
+            <span class="eyebrow">PREVIEW</span>
+            <h2>ตัวอย่างก่อนพิมพ์</h2>
+            <p id="previewHint">เพิ่มภาพแล้วตัวอย่างจะแสดงที่นี่</p>
+            <p id="printerStatus" class="printer-status" hidden></p>
+          </div>
+          <div class="preview-actions">
+            <button id="directPrintBtn" class="btn btn-primary btn-print" type="button" disabled hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 9V3h10v6"></path>
+                <rect x="4" y="9" width="16" height="8" rx="2"></rect>
+                <path d="M7 14h10v7H7z"></path>
+              </svg>
+              <span id="directPrintLabel">พิมพ์ออกเครื่องพิมพ์ทันที</span>
+            </button>
+            <button id="printBtn" class="btn btn-primary btn-print" type="button" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 9V3h10v6"></path>
+                <rect x="4" y="9" width="16" height="8" rx="2"></rect>
+                <path d="M7 14h10v7H7z"></path>
+              </svg>
+              <span id="printLabel">พิมพ์ทั้งหมด</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="previewStage" class="preview-stage">
+          <div id="emptyPreview" class="empty-preview">
+            <span class="empty-art" aria-hidden="true">
+              <svg viewBox="0 0 120 120">
+                <rect x="17" y="27" width="66" height="48" rx="6"></rect>
+                <rect x="37" y="45" width="66" height="48" rx="6"></rect>
+                <circle cx="54" cy="60" r="7"></circle>
+                <path d="M41 86l16-17 12 12 9-9 13 14"></path>
+              </svg>
+            </span>
+            <h3>ยังไม่มีตัวอย่าง</h3>
+            <p>เลือกภาพหลายรูปจากเครื่อง แล้วจัดหน้าได้ตามต้องการ</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>ภาพทั้งหมดประมวลผลในเบราว์เซอร์ของคุณ ไม่มีการอัปโหลดขึ้นอินเทอร์เน็ต</span>
+      <span id="footerTip">เคล็ดลับ: พิมพ์ผ่านหน้าต่างเบราว์เซอร์แล้วปิด Headers and footers เพื่อขอบกระดาษที่สะอาด</span>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
